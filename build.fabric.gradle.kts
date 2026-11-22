@@ -467,6 +467,21 @@ publishMods {
 		// `environment` and `requires(...)` are deliberately unset: no published version of this
 		// project declares either, and a publishing stage must not change release metadata.
 	}
+
+	curseforge {
+		projectId = "1823637" // slug `skill-proficiencies`; added 2026-11-22
+		// Token lives at ~/.config/curseforge/token; never checked in, never printed.
+		accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
+		minecraftVersions.addAll(
+			providers.provider {
+				compatibleVersions.ifEmpty { error("`mod.mc_releases` is not declared for node ${sc.current.project}") }
+			},
+		)
+		client = true
+		server = true
+		requires("fabric-api")
+		if (sc.properties.rawOrNull("deps", "modmenu") != null) optional("modmenu", "cloth-config")
+	}
 }
 
 // Pre-flight check for the release: prints exactly what each node would upload, without

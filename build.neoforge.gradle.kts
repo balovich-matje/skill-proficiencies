@@ -383,6 +383,19 @@ publishMods {
 		// node is new. Flip it only if the user asks.
 		featured = false
 	}
+
+	curseforge {
+		projectId = "1823637" // slug `skill-proficiencies`; added 2026-11-22
+		// Token lives at ~/.config/curseforge/token; never checked in, never printed.
+		accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
+		minecraftVersions.addAll(
+			providers.provider {
+				compatibleVersions.ifEmpty { error("`mod.mc_releases` is not declared for node ${sc.current.project}") }
+			},
+		)
+		client = true
+		server = true
+	}
 }
 
 tasks.register("printPublishMetadata") {

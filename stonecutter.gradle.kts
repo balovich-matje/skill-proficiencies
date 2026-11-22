@@ -72,8 +72,8 @@ stonecutter parameters {
 // is what we want — the newest node uploads LAST and so lands on top of the Modrinth version
 // list. `order` must be called at most once per task name, hence the single line.
 //
-// There is no `publishCurseforge`: this project ships on Modrinth only. Adding CurseForge means
-// a `curseforge { }` block in `build.fabric.gradle.kts` plus `order("publishCurseforge")` here.
+// CurseForge since 2026-11-22: a `curseforge { }` block in every node script, ordered the same way.
 stonecutter tasks {
 	order("publishModrinth")
+	order("publishCurseforge")
 }
