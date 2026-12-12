@@ -2,20 +2,21 @@ package com.specialities.mixin;
 
 import com.specialities.skills.Skill;
 import com.specialities.skills.SkillCategories;
-//? if >=1.20.5 {
+//? if neoforge {
 //?} else {
 /*import com.specialities.skills.SkillEvents;
 *///?}
 import com.specialities.skills.SkillManager;
 import com.specialities.skills.Tuning;
+import com.specialities.config.ConfigManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-//? if >=1.20.5 {
+//? if neoforge {
 //?} else {
 /*import org.spongepowered.asm.mixin.injection.Inject;
 *///?}
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-//? if >=1.20.5 {
+//? if neoforge {
 //?} else {
 /*import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 *///?}
@@ -30,7 +31,7 @@ import com.specialities.platform.SkillStore;
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 *///?}
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-//? if >=1.21 {
+//? if neoforge {
 //?} else {
 /*import com.llamalad7.mixinextras.sugar.Local;
 *///?}
@@ -190,7 +191,7 @@ public abstract class LivingEntityMixin {
 			/*final ServerLevel targetLevel,
 			*///?}
 			final @Nullable Entity targetingEntity) {
-		if (!((Object) this instanceof ServerPlayer player) || !player.isDiscrete()) {
+		if (!ConfigManager.get().enableStealth || !((Object) this instanceof ServerPlayer player) || !player.isDiscrete()) {
 			return original;
 		}
 
@@ -246,7 +247,7 @@ public abstract class LivingEntityMixin {
 		}
 
 	*///?}
-		if (!(source.getEntity() instanceof ServerPlayer attacker) || !attacker.isDiscrete()) {
+		if (!ConfigManager.get().enableStealth || !(source.getEntity() instanceof ServerPlayer attacker) || !attacker.isDiscrete()) {
 			return damage;
 		}
 
@@ -273,63 +274,26 @@ public abstract class LivingEntityMixin {
 		return damage * multiplier;
 	}
 
-	// ---------------------------------------------------------------------------
-	// Handlers that exist on the 1.20.1 node only, because the fabric-api event and the
-	// EnchantmentHelper overloads they stand in for all arrived later. None of them adds
-	// balance logic: the first calls the same SkillEvents code the real event calls, the
-	// second adds the same Tuning value EnchantmentHelperMixin adds, and the third keeps the
-	// re-rooted looting hook as narrow as the modern one.
-	//
-	// TWO boundaries, not one, because each substitute carries the boundary of the API it
-	// substitutes FOR: `ServerLivingEntityEvents.AFTER_DAMAGE` is a `>=1.20.5` fabric-api
-	// row, while both EnchantmentHelper re-roots are `>=1.21` vanilla rows. Identical node
-	// sets today — nothing is registered between 1.20.5 and 1.21 — and deliberately not
-	// collapsed into one block for that reason: writing the wrong-but-equivalent predicate is
-	// how a node landing in that gap gets a handler with no counterpart on either side.
-	//? if >=1.20.5 {
+	// Fabric's AFTER_DAMAGE excludes lethal hits. Use its TAIL seam and local damage
+	// values without its death gate, also covering 1.20.1 Fabric and Forge.
+	// NeoForge supplies the same XP consumer through its LivingDamageEvent.Post adapter.
+	//? if neoforge {
 	//?} else {
-	/*// ServerLivingEntityEvents.AFTER_DAMAGE does not exist in fabric-api 0.92.11
-	// (SkillEvents has the evidence), and nothing else there reports the damage actually
-	// taken. So this reproduces the event at the site fabric-api's own implementation uses
-	// — TAIL of the `hurt`/`hurtServer` family — with fabric-api's own three semantics.
-	// All three are load-bearing, and the earlier `actuallyHurt` TAIL inject got each of
-	// them wrong; this is the regression it replaces.
-	//
-	// 1. IT HAS TO FIRE FOR PLAYERS. `Player` OVERRIDES `actuallyHurt` on 1.20.1 and never
-	//    calls super (mojmap `Player -> byo`, `actuallyHurt -> f`; that method's `javap -c`
-	//    contains ZERO `invokespecial`), so a TAIL inject on `LivingEntity.actuallyHurt`
-	//    was dead for every player — DEFENCE XP, ACROBATICS XP and the attacker half of
-	//    PvP with it. `hurt` is the one site every entity shares: `Player.hurt` ends in
-	//    `invokespecial LivingEntity.hurt` (offset 137) and `ServerPlayer.hurt` ends in
-	//    `invokespecial Player.hurt` (offset 149).
-	// 2. `damageTaken` IS THE PRE-ARMOR AMOUNT. The event reports the damage after shields
-	//    and extra freezing damage and explicitly NOT after armor or enchantment reduction
-	//    (`ServerLivingEntityEvents.AFTER_DAMAGE`'s own javadoc). `actuallyHurt` is where
-	//    armor, magic absorption and absorption hearts are applied, so its argument is
-	//    post-everything and under-reported every hit on an armoured target. The value the
-	//    event reports is `hurt`'s own argument slot 2 as mutated in place: `fstore_2` at
-	//    offset 110 (a shield block zeroes it) and at 179 (freezing x5), read back by the
-	//    `actuallyHurt` calls at 234 and 262. A Mixin callback loads the target's args from
-	//    their slots at the injection point, so the parameter below IS that local.
-	// 3. IT MUST NOT FIRE ON A KILLING BLOW. "This event is not fired if the entity was
-	//    killed by the damage" — fabric-api enforces that with a `!isDeadOrDying()` guard
-	//    inside the handler (0.116.14's compiled handler is `method_29504` / `ifne`), and
-	//    vanilla's own second `isDeadOrDying()` at offset 618 has already run by TAIL.
-	//
-	// The remaining two filters are the event CONSUMER's, and this file applies them
-	// because it calls the consumer directly: positive damage, and not shield-blocked.
-	// `blocked` is vanilla's `flag`, the first boolean local (`istore 4` at offset 82,
-	// `iconst_1` at 148 in the shield branch) — the same local fabric-api captures, and
-	// the same ordinal, since 1.20.1's frame at TAIL is slot 3 = the pre-shield amount,
-	// slot 4 = blocked, exactly like 1.21.1's. Everything above is `javap -c` of the
-	// vanilla 1.20.1 class plus `javap -v` of fabric-entity-events-v1 0.116.14, not
-	// assumed.
+	/*//? if >=1.21.2 {
+	@Inject(method = "hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z", at = @At("TAIL"))
+	private void specialities$afterDamageXp(final ServerLevel level, final DamageSource source, final float damageTaken,
+			final CallbackInfoReturnable<Boolean> cir, @Local(ordinal = 0) final boolean blocked) {
+	//?} else {
 	@Inject(method = "hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z", at = @At("TAIL"))
 	private void specialities$afterDamageXp(final DamageSource source, final float damageTaken,
 			final CallbackInfoReturnable<Boolean> cir, @Local(ordinal = 0) final boolean blocked) {
+		if (((LivingEntity) (Object) this).level().isClientSide()) {
+			return;
+		}
+	//?}
 		LivingEntity self = (LivingEntity) (Object) this;
 
-		if (blocked || damageTaken <= 0.0F || self.isDeadOrDying()) {
+		if (blocked || damageTaken <= 0.0F) {
 			return;
 		}
 

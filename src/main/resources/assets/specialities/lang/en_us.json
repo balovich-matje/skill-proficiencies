@@ -127,5 +127,13 @@
 	"config.specialities.extendedLevels.tooltip": "Let skills level past 100, up to the cap below. Every bonus keeps growing at its usual rate (a +50%% bonus at 100 is +100%% at 200); the few that would break the game past 100 stop at a safe limit instead. The server's setting is what counts in multiplayer. Turning it off keeps all XP: skills above 100 just read as 100 until it is turned back on.",
 	"config.specialities.extendedMaxLevel": "Extended level cap",
 	"config.specialities.extendedMaxLevel.tooltip": "The highest skill level while extended levels are on. 101 to 999. The XP needed per level keeps rising on the usual curve.",
-	"config.specialities.hudBarYOffset.tooltip": "Move the skill XP bar up from the vanilla XP bar's slot. Default 0; negative moves it down. For packs where another mod has moved the hotbar and the skill bar is left drawing across it."
+	"config.specialities.hudBarYOffset.tooltip": "Move the skill XP bar up from the vanilla XP bar's slot. Default 0; negative moves it down. For packs where another mod has moved the hotbar and the skill bar is left drawing across it.",
+	"config.specialities.inventoryTabXOffset": "Inventory tab horizontal offset (px)",
+	"config.specialities.inventoryTabXOffset.tooltip": "Move the skills tab and creative button right or left. Default 0; range -512 to 512. Yours alone; not synced to a server.",
+	"config.specialities.inventoryTabYOffset": "Inventory tab vertical offset (px)",
+	"config.specialities.inventoryTabYOffset.tooltip": "Move the skills tab and creative button down or up. Default 0; range -512 to 512. Yours alone; not synced to a server.",
+	"config.specialities.enableStealth": "Enable Sneaking skill stealth",
+	"config.specialities.enableStealth.tooltip": "Enable Sneaking skill stealth effects: harder detection, proximity stealth XP, and stealth critical hits. Does not affect vanilla crouching or stored skill levels. In singleplayer/LAN, the host controls this; on a remote server, the server controls it.",
+	"config.specialities.showStealthVignette": "Show stealth vignette",
+	"config.specialities.showStealthVignette.tooltip": "Show or hide the sneaking hidden tint and detected flash. Client-local; does not change stealth mechanics."
 }

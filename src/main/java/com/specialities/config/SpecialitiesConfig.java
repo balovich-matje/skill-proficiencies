@@ -84,6 +84,12 @@ public final class SpecialitiesConfig {
 	 */
 	public boolean showXpHudBar = true;
 
+	/** Client-local stealth feedback preference; never changes the server's stealth state. */
+	public boolean showStealthVignette = true;
+
+	/** Server-authoritative toggle for Sneaking skill effects; vanilla crouching remains unchanged. */
+	public volatile boolean enableStealth = true;
+
 	/**
 	 * How many pixels the vanilla bottom HUD is raised while the skill XP bar is shown. 7 is the
 	 * bar's own height plus its gap and is what every release up to 1.6.1 hardcoded.
@@ -114,6 +120,11 @@ public final class SpecialitiesConfig {
 	 */
 	public int hudBarYOffset = 0;
 
+	/** Client-local pixel offset for the inventory skills tab and creative button. */
+	public int inventoryTabXOffset = 0;
+	/** Client-local pixel offset for the inventory skills tab and creative button. */
+	public int inventoryTabYOffset = 0;
+
 	/** Clamp every field into a sane range so a hand-edited file can't break the math (e.g. divide-by-zero). */
 	public void sanitize() {
 		combatDamageMaxBonus = clamp(combatDamageMaxBonus, 0.0, 5.0);
@@ -124,6 +135,8 @@ public final class SpecialitiesConfig {
 		extendedMaxLevel = (int) clamp(extendedMaxLevel, LevelCap.EXTENDED_MIN, LevelCap.ABSOLUTE_MAX);
 		hudShiftAmount = (int) clamp(hudShiftAmount, 0, 32);
 		hudBarYOffset = (int) clamp(hudBarYOffset, -64, 64);
+		inventoryTabXOffset = (int) clamp(inventoryTabXOffset, -512, 512);
+		inventoryTabYOffset = (int) clamp(inventoryTabYOffset, -512, 512);
 	}
 
 	private static double clamp(final double value, final double lo, final double hi) {

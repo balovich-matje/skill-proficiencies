@@ -2,6 +2,7 @@ package com.specialities.client;
 
 import com.specialities.Specialities;
 import com.specialities.StealthStatePayload;
+import com.specialities.config.ConfigManager;
 
 // `DeltaTracker` is 1.21+; below it the frame delta is a bare float. Never read here.
 //? if >=1.21 {
@@ -74,6 +75,12 @@ public final class StealthVignette {
 	}
 
 	public static void onUpdate(final StealthStatePayload payload, final Minecraft client) {
+		if (!ConfigManager.get().showStealthVignette) {
+			state = payload.state();
+			darkAlpha = 0.0F;
+			flashStartMs = Long.MIN_VALUE;
+			return;
+		}
 		if (payload.state() == StealthStatePayload.DETECTED && state != StealthStatePayload.DETECTED) {
 			flashStartMs = Util.getMillis();
 		}
@@ -90,6 +97,11 @@ public final class StealthVignette {
 	*///?} else {
 	/*public static void render(final GuiGraphics graphics, final float tickDelta) {
 	*///?}
+		if (!ConfigManager.get().showStealthVignette) {
+			darkAlpha = 0.0F;
+			flashStartMs = Long.MIN_VALUE;
+			return;
+		}
 		// F1 (GitHub issue #8): this overlay follows VANILLA's vignette, which is hidden by F1 on
 		// some versions and not on others — so it hides only where vanilla's does.
 		if (HIDES_WITH_HUD && SpecialitiesClient.hudHidden()) {

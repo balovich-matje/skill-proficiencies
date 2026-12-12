@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import com.specialities.StealthStatePayload;
 import com.specialities.platform.Net;
+import com.specialities.config.ConfigManager;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,6 +32,12 @@ public final class SneakingTicker {
 
 	public static void onEndServerTick(final MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!ConfigManager.get().enableStealth) {
+				sneakTicks.remove(player.getUUID());
+				xpParity.remove(player.getUUID());
+				updateState(player, StealthStatePayload.NONE);
+				continue;
+			}
 			if (!player.isDiscrete() || player.isCreative() || player.isSpectator()) {
 				sneakTicks.remove(player.getUUID());
 				updateState(player, StealthStatePayload.NONE);

@@ -191,11 +191,9 @@ public final class NeoForgeEvents {
 	 *     delta {@code actuallyHurt} was called with). Shield blocking is NOT in the reduction
 	 *     map — {@code setBlockedDamage} subtracts it separately ({@code :161-167}) — which is
 	 *     right, because Fabric's {@code amount} is post-shield too.</li>
-	 * <li><b>The death gate.</b> {@code onLivingDamagePost} is called at the end of
-	 *     {@code actuallyHurt}, after {@code setHealth}, and {@code hurt} calls {@code die}
-	 *     only afterwards — so {@code entity.isDeadOrDying()} at this point is exactly what
-	 *     Fabric's {@code !isDead()} at TAIL tests. Without it a killing blow pays XP, which
-	 *     is R-20's third finding.</li>
+	 * <li><b>Killing blows.</b> The shared consumer awards attacker XP but skips victim XP
+	 *     once the victim is dead; this preserves useful combat progress without training a
+	 *     dead player's defence skill.</li>
 	 * <li><b>The two consumer filters.</b> {@code blocked} and {@code damageTaken <= 0} are
 	 *     applied here, because the shared {@code SkillEvents.afterDamage} does not (the
 	 *     comment at its head says so explicitly, and the 1.20.1-fabric mixin applies them the
@@ -228,10 +226,6 @@ public final class NeoForgeEvents {
 				return;
 			}
 
-			// AFTER_DAMAGE is not fired if the entity was killed by the damage.
-			if (entity.isDeadOrDying()) {
-				return;
-			}
 
 			boolean blocked = event.getBlockedDamage() > 0.0F;
 			float damageTaken = event.getNewDamage();

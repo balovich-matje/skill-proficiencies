@@ -80,3 +80,13 @@ The five balance keys are read wherever the skill logic runs — the server's co
 ## License
 
 [MIT](LICENSE). Modpacks welcome — no permission needed. Forks and redistributions must keep the copyright notice.
+
+### Inventory skills-tab position
+
+`inventoryTabXOffset` and `inventoryTabYOffset` in `config/skill-proficiencies.json` move the skills bookmark (survival inventory) and its button (creative inventory). Positive X moves right; positive Y moves down. Both default to `0` and are clamped to ±512; widget positions are kept on-screen. These are client-local settings.
+
+## Sneaking stealth options
+
+`enableStealth` (default `true`) controls the Sneaking skill's stealth mechanics: passive proximity stealth XP, reduced hostile detection while crouching, and the once-per-target stealth critical hit. Turning it off leaves vanilla crouching and stored Sneaking levels untouched; it does not remove the skill, its books, or API/admin XP access. It is server-authoritative: in singleplayer/LAN the host's setting applies, and on a remote server the server's setting applies.
+
+`showStealthVignette` (default `true`) is client-local and controls both the hidden tint and detected flash; it does not change stealth mechanics. Both keys are in `config/skill-proficiencies.json` and available in the Cloth Config screen (stealth mechanics under Skills, vignette under Interface).

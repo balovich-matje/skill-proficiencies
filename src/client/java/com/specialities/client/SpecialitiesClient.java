@@ -382,13 +382,21 @@ public class SpecialitiesClient implements ClientModInitializer {
 
 	private static void anchorButton(final AbstractContainerScreen<?> screen, final Button button) {
 		AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) screen;
-		button.setX(accessor.specialities$getLeftPos() + accessor.specialities$getImageWidth() + 4);
-		button.setY(accessor.specialities$getTopPos());
+		button.setX(clampWidgetPosition(accessor.specialities$getLeftPos() + accessor.specialities$getImageWidth() + 4
+				+ ConfigManager.get().inventoryTabXOffset, button.getWidth(), screen.width));
+		button.setY(clampWidgetPosition(accessor.specialities$getTopPos()
+				+ ConfigManager.get().inventoryTabYOffset, button.getHeight(), screen.height));
+	}
+
+	private static int clampWidgetPosition(final int position, final int widgetSize, final int screenSize) {
+		return Math.max(0, Math.min(position, Math.max(0, screenSize - widgetSize)));
 	}
 
 	private static void anchorTab(final AbstractContainerScreen<?> screen, final BookmarkTab tab) {
 		AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) screen;
-		tab.setX(accessor.specialities$getLeftPos() + 4);
-		tab.setY(accessor.specialities$getTopPos() - BookmarkTab.HEIGHT);
+		tab.setX(clampWidgetPosition(accessor.specialities$getLeftPos() + 4
+				+ ConfigManager.get().inventoryTabXOffset, tab.getWidth(), screen.width));
+		tab.setY(clampWidgetPosition(accessor.specialities$getTopPos() - BookmarkTab.HEIGHT
+				+ ConfigManager.get().inventoryTabYOffset, tab.getHeight(), screen.height));
 	}
 }

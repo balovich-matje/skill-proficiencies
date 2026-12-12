@@ -16,10 +16,9 @@ import com.specialities.platform.SkillStore;
 //     re-rooting and not a rename; design §5c prefers a mixin on the destroy path over a
 //     synthesised event, and that decision belongs to the node's own agent.
 //   * afterDamage — hand it `SkillEvents::afterDamage` and reproduce all three AFTER_DAMAGE
-//     semantics first: the value must be POST-shield/freezing and PRE-armor, the invocation
-//     must be skipped when the victim `isDeadOrDying()`, and the two consumer filters
-//     (`blocked`, `damageTaken <= 0`) must be applied. The Fabric arms below and the shipped
-//     1.20.1 mixin already do exactly this.
+//     semantics first: the value must be POST-shield/freezing and PRE-armor, and the two
+//     consumer filters (`blocked`, `damageTaken <= 0`) must be applied. A killing hit still
+//     awards attacker XP; victim XP is suppressed when the victim is dead.
 //   * allowDamage — a boolean VETO: false cancels the damage entirely. Must run before armor.
 //   * playerJoin — once the connection can receive packets (resyncSkills sends one).
 //   * afterRespawn — with the NEW player instance.
@@ -115,14 +114,6 @@ public final class SkillEvents {
 		// every line starts with `//` is indistinguishable from the disabled single-line form
 		// and Stonecutter strips one `//` layer off it (conventions §4).
 		//? if fabric && >=1.20.5 {
-		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
-			if (blocked || damageTaken <= 0.0F) {
-				return;
-			}
-
-			awardAttackerXp(entity, source, damageTaken);
-			awardVictimXp(entity, source, damageTaken);
-		});
 		//?} elif neoforge {
 		/*NeoForgeEvents.afterDamage(SkillEvents::afterDamage);
 		*///?} elif forge {
@@ -254,27 +245,17 @@ public final class SkillEvents {
 
 	*///?}
 
-	// The AFTER_DAMAGE substitute wherever the event is missing: below 1.20.5 on Fabric (a
-	// mixin calls it) and on BOTH Phase B loaders (their helper calls it). Gated so the nodes
-	// that have the real event do not carry an unreachable method.
+	// Shared post-damage XP consumer. Called by the TAIL mixin on Fabric/Forge and
+	// by the damage-event adapter on NeoForge.
 	//
-	// `fabric && >=1.20.5` is the loader-scoped form of the same fabric-api boundary, not a new
-	// one (conventions §5k): `ServerLivingEntityEvents.AFTER_DAMAGE` is a fabric-api `>=1.20.5`
-	// row, so a node that is not on Fabric at all never has it regardless of version.
-	//
-	// `damageTaken` is what the event reports: the amount after shields and extra freezing
-	// damage and BEFORE armor and enchantment reduction (the event's javadoc says so
-	// explicitly). The caller applies the event's own two consumer filters — positive damage,
-	// not blocked — and reproduces fabric-api's `!isDeadOrDying()` gate on the invocation
-	// itself. All three are what R-20 found the first re-rooting of this event got wrong.
-	//? if fabric && >=1.20.5 {
-	//?} else {
-	/*public static void afterDamage(final LivingEntity entity, final DamageSource source, final float damageTaken) {
+	// Damage is post-shield/freezing and pre-armor. Attacker XP is awarded even on a killing
+	// blow; victim XP is not, matching the intended combat/defence semantics.
+	public static void afterDamage(final LivingEntity entity, final DamageSource source, final float damageTaken) {
 		awardAttackerXp(entity, source, damageTaken);
-		awardVictimXp(entity, source, damageTaken);
+		if (!entity.isDeadOrDying()) {
+			awardVictimXp(entity, source, damageTaken);
+		}
 	}
-
-	*///?}
 	private static void awardAttackerXp(final LivingEntity victim, final DamageSource source, final float damageTaken) {
 		if (!(source.getEntity() instanceof ServerPlayer attacker) || attacker == victim || attacker.isCreative()) {
 			return;

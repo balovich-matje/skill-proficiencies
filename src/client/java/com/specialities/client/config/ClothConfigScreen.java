@@ -50,6 +50,10 @@ public final class ClothConfigScreen {
 				.build());
 
 		ConfigCategory skills = builder.getOrCreateCategory(Component.translatable("config.specialities.category.skills"));
+		skills.addEntry(eb.startBooleanToggle(Component.translatable("config.specialities.enableStealth"), config.enableStealth)
+				.setDefaultValue(true)
+				.setTooltip(Component.translatable("config.specialities.enableStealth.tooltip"))
+				.setSaveConsumer(v -> config.enableStealth = v).build());
 		skills.addEntry(eb.startDoubleField(Component.translatable("config.specialities.miningSpeedMaxBonus"), config.miningSpeedMaxBonus)
 				.setDefaultValue(1.0)
 				.setMin(0.0).setMax(10.0)
@@ -91,6 +95,10 @@ public final class ClothConfigScreen {
 		// client source set excludes com/specialities/client/config below that), so on the five
 		// legacy/loader nodes the knobs in config/skill-proficiencies.json are the whole UI.
 		ConfigCategory ui = builder.getOrCreateCategory(Component.translatable("config.specialities.category.interface"));
+		ui.addEntry(eb.startBooleanToggle(Component.translatable("config.specialities.showStealthVignette"), config.showStealthVignette)
+				.setDefaultValue(true)
+				.setTooltip(Component.translatable("config.specialities.showStealthVignette.tooltip"))
+				.setSaveConsumer(v -> config.showStealthVignette = v).build());
 		ui.addEntry(eb.startBooleanToggle(Component.translatable("config.specialities.showXpHudBar"), config.showXpHudBar)
 				.setDefaultValue(true)
 				.setTooltip(Component.translatable("config.specialities.showXpHudBar.tooltip"))
@@ -111,6 +119,15 @@ public final class ClothConfigScreen {
 				.setTooltip(Component.translatable("config.specialities.hudBarYOffset.tooltip"))
 				.setSaveConsumer(v -> config.hudBarYOffset = v)
 				.build());
+
+		ui.addEntry(eb.startIntField(Component.translatable("config.specialities.inventoryTabXOffset"), config.inventoryTabXOffset)
+				.setDefaultValue(0).setMin(-512).setMax(512)
+				.setTooltip(Component.translatable("config.specialities.inventoryTabXOffset.tooltip"))
+				.setSaveConsumer(v -> config.inventoryTabXOffset = v).build());
+		ui.addEntry(eb.startIntField(Component.translatable("config.specialities.inventoryTabYOffset"), config.inventoryTabYOffset)
+				.setDefaultValue(0).setMin(-512).setMax(512)
+				.setTooltip(Component.translatable("config.specialities.inventoryTabYOffset.tooltip"))
+				.setSaveConsumer(v -> config.inventoryTabYOffset = v).build());
 
 		return builder.build();
 	}
